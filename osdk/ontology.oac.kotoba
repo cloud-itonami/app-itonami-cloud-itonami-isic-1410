@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-1410
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.apparelmanufacturing1410.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-1410")
+  (:iri-base "https://itonami.cloud/ns/apparel-manufacturing-1410#")
+
+  (class :apparel-manufacturing-1410/ProductionOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:apparel-manufacturing-1410/DomainGovernedArtifact])
+    (:primary-key :apparel-manufacturing-1410/entityId)
+    (:required [:apparel-manufacturing-1410/entityId :apparel-manufacturing-1410/orderCode :apparel-manufacturing-1410/garmentType :apparel-manufacturing-1410/quantity :apparel-manufacturing-1410/targetCompletionDate :apparel-manufacturing-1410/status :apparel-manufacturing-1410/fairLaborVerified])
+    (:invariant "All proposals must have effect type 'propose' only; no sewing-machine control or craft-engine authority is permitted.")
+    (:meaning "Autonomous LLM advisor that proposes plant operations coordination for apparel manufacturing (ISIC 1410) without direct sewing or cutting-li"))
+
+  (class :apparel-manufacturing-1410/PatternSizeSpec
+    (:extends [:kotoba/Resource])
+    (:implements [:apparel-manufacturing-1410/DomainGovernedArtifact])
+    (:primary-key :apparel-manufacturing-1410/entityId)
+    (:required [:apparel-manufacturing-1410/entityId :apparel-manufacturing-1410/specCode :apparel-manufacturing-1410/styleName :apparel-manufacturing-1410/sizeRange :apparel-manufacturing-1410/fabricComposition :apparel-manufacturing-1410/revisionCount :apparel-manufacturing-1410/lastUpdated])
+    (:invariant "Governor must enforce closed op allowlist (order-intake, pattern-spec, quality-flag, shipment-coordinate) and closed proposal-effect allowli")
+    (:meaning "Independent governance layer that validates and approves or rejects proposals from the ApparelAdvisor against a closed operation allowlist."))
+
+  (class :apparel-manufacturing-1410/QualityFlag
+    (:extends [:kotoba/Resource])
+    (:implements [:apparel-manufacturing-1410/DomainGovernedArtifact])
+    (:primary-key :apparel-manufacturing-1410/entityId)
+    (:required [:apparel-manufacturing-1410/entityId :apparel-manufacturing-1410/flagCode :apparel-manufacturing-1410/severity :apparel-manufacturing-1410/concernCategory :apparel-manufacturing-1410/raisedAt :apparel-manufacturing-1410/resolved :apparel-manufacturing-1410/affectedQuantity])
+    (:invariant "Entries are append-only and immutable; no entry may be modified or deleted after recording.")
+    (:meaning "Append-only immutable ledger that records all governance decisions and operational events for supply-chain transparency."))
+
+  (class :apparel-manufacturing-1410/ShipmentCoordination
+    (:extends [:kotoba/Resource])
+    (:implements [:apparel-manufacturing-1410/DomainGovernedArtifact])
+    (:primary-key :apparel-manufacturing-1410/entityId)
+    (:required [:apparel-manufacturing-1410/entityId :apparel-manufacturing-1410/shipmentCode :apparel-manufacturing-1410/carrier :apparel-manufacturing-1410/destinationRegion :apparel-manufacturing-1410/dispatchDate :apparel-manufacturing-1410/totalWeightKg :apparel-manufacturing-1410/dispatched])
+    (:invariant "Every production order must have a fairLaborVerified boolean; orders without verification must be flagged before shipment coordination.")
+    (:meaning "Social-impact governance constraint ensuring fair-labor transparency is a first-class concern across all production orders."))
+
+  (class :apparel-manufacturing-1410/GovernorProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:apparel-manufacturing-1410/DomainGovernedArtifact])
+    (:primary-key :apparel-manufacturing-1410/entityId)
+    (:required [:apparel-manufacturing-1410/entityId :apparel-manufacturing-1410/proposalCode :apparel-manufacturing-1410/operationType :apparel-manufacturing-1410/proposedEffect :apparel-manufacturing-1410/submittedAt :apparel-manufacturing-1410/governorApproved :apparel-manufacturing-1410/auditLedgerEntryId])
+    (:invariant "QualityFlag records must always be escalated; no quality flag may be auto-resolved without operator review.")
+    (:meaning "Governance rule ensuring all quality and labeling concerns are always escalated regardless of severity."))
+
+  (class :apparel-manufacturing-1410/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:apparel-manufacturing-1410/DomainGovernedArtifact])
+    (:primary-key :apparel-manufacturing-1410/entityId)
+    (:required [:apparel-manufacturing-1410/entityId :apparel-manufacturing-1410/entrySequence :apparel-manufacturing-1410/eventTimestamp :apparel-manufacturing-1410/eventType :apparel-manufacturing-1410/actorIdentity :apparel-manufacturing-1410/immutable :apparel-manufacturing-1410/checksum])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Immutable append-only record in the audit ledger capturing governance decisions and operational events."))
+
+  (relation :apparel-manufacturing-1410/orderHasSpec
+    (:from :apparel-manufacturing-1410/ProductionOrder)
+    (:to :apparel-manufacturing-1410/PatternSizeSpec)
+    (:foreign-key :apparel-manufacturing-1410/entityId))
+
+  (relation :apparel-manufacturing-1410/orderHasQualityFlag
+    (:from :apparel-manufacturing-1410/ProductionOrder)
+    (:to :apparel-manufacturing-1410/QualityFlag)
+    (:foreign-key :apparel-manufacturing-1410/entityId))
+
+  (relation :apparel-manufacturing-1410/orderHasShipment
+    (:from :apparel-manufacturing-1410/ProductionOrder)
+    (:to :apparel-manufacturing-1410/ShipmentCoordination)
+    (:foreign-key :apparel-manufacturing-1410/entityId))
+
+  (relation :apparel-manufacturing-1410/proposalTargetsOrder
+    (:from :apparel-manufacturing-1410/GovernorProposal)
+    (:to :apparel-manufacturing-1410/ProductionOrder)
+    (:foreign-key :apparel-manufacturing-1410/entityId))
+
+  (relation :apparel-manufacturing-1410/proposalRecordedInLedger
+    (:from :apparel-manufacturing-1410/GovernorProposal)
+    (:to :apparel-manufacturing-1410/AuditLedgerEntry)
+    (:foreign-key :apparel-manufacturing-1410/entityId))
+
+  (action :apparel-manufacturing-1410/register-production-order
+    (:target :apparel-manufacturing-1410/ProductionOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new production order record during the order-intake operation."))
+
+  (action :apparel-manufacturing-1410/update-pattern-size-spec
+    (:target :apparel-manufacturing-1410/PatternSizeSpec)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Revise pattern or size-spec metadata for an existing garment style specification."))
+
+  (action :apparel-manufacturing-1410/raise-quality-flag
+    (:target :apparel-manufacturing-1410/QualityFlag)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Surface a quality or labeling concern that always escalates for operator review."))
+
+  (action :apparel-manufacturing-1410/coordinate-shipment
+    (:target :apparel-manufacturing-1410/ShipmentCoordination)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update an outbound shipment coordination record for a completed order."))
+
+  (action :apparel-manufacturing-1410/submit-governor-proposal
+    (:target :apparel-manufacturing-1410/GovernorProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit a propose-only operational proposal from the ApparelAdvisor for Governor review."))
+
+  (action :apparel-manufacturing-1410/append-audit-ledger-entry
+    (:target :apparel-manufacturing-1410/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append an immutable entry to the append-only audit ledger recording a governance event."))
+
+)
